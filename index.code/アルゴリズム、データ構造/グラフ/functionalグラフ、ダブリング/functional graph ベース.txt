@@ -1,0 +1,152 @@
+//https://atcoder.jp/contests/abc488/tasks/abc488_d
+
+//functional graph
+
+
+int main() {
+  int N;
+  cin >> N;
+
+  ll K = 200010;//K回移動した先//必ずサイクルにたどり着く数字にする
+
+  vector<int> P(N);
+  
+  vector<int> indeg(N, 0);
+  queue<int> qq;
+
+  // 逆向きグラフ
+  vector<vector<int>> G(N);
+  rep(i,N) {
+    cin >> P[i];
+    P[i]--;
+    indeg[P[i]]++;
+    G[P[i]].push_back(i);
+  }
+
+  // サイクル検出
+  vector<bool> is_cycle(N, false);
+
+  
+  rep(i,N) {
+    if (indeg[i] == 0) {
+      qq.push(i);
+    }
+  }
+
+
+  // トポロジカルソート
+  while (!qq.empty()) {
+    int v = qq.front();
+    qq.pop();
+
+    int u = P[v];
+
+    indeg[u]--;
+
+    if (indeg[u] == 0) {
+      qq.push(u);
+    }
+  }
+
+  rep(i,N) {
+    if (indeg[i] > 0) {
+      is_cycle[i] = true;//残った頂点をtrue
+    }
+  }
+
+  // 答えとサイクル情報
+  vector<int> ans(N, -1);//K回移動した先の頂点番号
+  vector<int> dist(N, -1);//サイクルまでの距離
+  vector<int> pos(N, -1);//最終的に到達するサイクル上の頂点が、サイクル内の何番目にあるか
+  vector<int> cycle_id(N, -1);//所属するサイクルのID
+
+  vector<vector<int>> cycle_s;//サイクルそのものを保存
+
+  queue<int> q;
+
+  // サイクルごとに処理
+  rep(i,N) {
+    if (!is_cycle[i] || ans[i] != -1) continue;
+
+    vector<int> cycle;
+
+    int v = i;
+    do {
+      cycle.push_back(v);
+      v = P[v];
+    } while (v != i);
+
+    int L = cycle.size();//サイクルの長さ
+
+    /*
+    cycle = {3, 5, 1, 4};K = 6;//例
+    j       出発地点　　　2歩進んだ先
+    0       3            1
+    1       5            4
+    2       1            3
+    3       4            5
+
+    */
+
+    int id = cycle_s.size();//保存されてるサイクルの数
+
+    cycle_s.push_back(cycle);//検出したサイクルcycleを追加
+
+    rep(j,L) {//サイクルの頂点数分ループ
+      ans[cycle[j]] = cycle[(j + K % L) % L];//ansにK回移動した後の頂点を入れる
+
+      pos[cycle[j]] = j;//サイクル内で何番目にあるかを保存
+      cycle_id[cycle[j]] = id;//所属するサイクルのIDを保存
+
+      q.push(cycle[j]);//BFSの出発地点として登録
+      dist[cycle[j]] = 0;//開始地点の距離は0
+    }
+  }
+
+  // サイクルから逆向きBFS
+  while (!q.empty()) {
+    int v = q.front();
+    q.pop();
+
+    for (int u : G[v]) {
+
+      // サイクル上の頂点は除外
+      if (dist[u] != -1) continue;
+
+      dist[u] = dist[v] + 1;//距離
+      pos[u] = pos[v];//サイクルのどの位置の頂点から到達したか
+
+      cycle_id[u] = cycle_id[v];//IDをもらう
+
+      int id = cycle_id[u];
+      int L = cycle_s[id].size();//着いた先のサイクル.size()
+
+      if(dist[u] <= K){
+        ll p = (pos[u] + (K - dist[u]) % L) % L;
+        ans[u] = cycle_s[id][p];//idサイクル,p番目の点
+      }
+      else{
+        ans[u] = -1;//移動回数が少ない
+      }
+
+      ans[u] = cycle_s[id][p];//idサイクル,p番目の点
+
+      q.push(u);
+    }
+  }
+
+  map<int,int> score;
+  rep(i,N) {
+    int cf = ans[i];
+    if (score.count(cf)){score.at(cf)++;}
+    else{score[cf] = 1;}
+  }
+
+  ll sum = 0;
+  for(auto x : score){
+    ll FF = x.second;
+    if(FF>=2)sum += comb(FF,2LL);
+  }
+
+  cout << sum << el;
+}

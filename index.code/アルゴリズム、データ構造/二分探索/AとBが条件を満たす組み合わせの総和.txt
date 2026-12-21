@@ -1,0 +1,30 @@
+//https://atcoder.jp/contests/abc430/tasks/abc430_c
+
+
+int main() {
+  ll N,A,B;
+  string S;
+  cin >> N >> A >> B >> S;
+
+  vector<ll> a(N+1), b(N+1);
+
+  rep(i,N) {
+    a[i+1] = a[i] + (S[i]=='a');
+    b[i+1] = b[i] + (S[i]=='b');
+  }
+
+  ll ans = 0;
+
+  rep(l,N) {
+
+    // aがA個以上になる最初の位置
+    ll ra = lower_bound(all(a), a[l]+A)-a.begin();
+
+    // bがB個以上になる最初の位置
+    ll rb = lower_bound(all(b), b[l]+B)-b.begin();
+
+    ans += max(0LL, rb-ra);
+  }
+
+  cout << ans << el;
+}

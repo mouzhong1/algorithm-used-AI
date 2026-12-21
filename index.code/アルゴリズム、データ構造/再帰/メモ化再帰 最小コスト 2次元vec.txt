@@ -1,0 +1,54 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+const ll INF = (1LL << 60);
+
+int N;
+ll L[6005], P[6005];
+ll memo[6005][6005];
+
+ll dfs(int i, int j) {
+    if (i == N) {
+        return INF;
+    }
+
+    if (memo[i][j] != -1) {
+        return memo[i][j];
+    }
+
+    ll res = INF;
+
+    // i番目を倒さない
+    res = dfs(i + 1, j);
+
+    // i番目を倒す
+    if (L[i] <= j + 1) {
+        if (i == N - 1) {
+            res = min(res, P[i]);
+        } else {
+            res = min(res, P[i] + dfs(i + 1, j + 1));
+        }
+    }
+
+    return memo[i][j] = res;
+}
+
+int main() {
+  
+
+    cin >> N;
+
+    for (int i = 0; i < N; i++) {
+        cin >> L[i] >> P[i];
+    }
+
+    memset(memo, -1, sizeof(memo));
+
+    ll ans = dfs(0, 0);
+
+    cout << (ans >= INF ? -1 : ans) << '\n';
+
+    return 0;
+}

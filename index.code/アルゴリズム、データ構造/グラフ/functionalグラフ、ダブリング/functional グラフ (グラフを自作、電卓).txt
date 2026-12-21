@@ -1,0 +1,178 @@
+
+//https://atcoder.jp/contests/typical90/tasks/typical90_bf
+
+int main() {
+  int N;
+  N = 100000;
+
+  int piyo;
+  cin >> piyo;
+
+  ll K;//K回移動した先
+  cin >> K;
+
+  int m = 100000;
+  mint::set_mod(m);
+
+  vector<ll> P(N);
+  
+  // SCC
+  scc_graph g(N);
+
+  // 逆向きグラフ
+  vector<vector<int>> G(N);
+
+  //普通のグラフ
+  vector<int> putong(N);
+
+  rep(i,N) {
+    if(i == N-1){//最後は0に対応してるので自己ループ
+      P[i] = i;
+      g.add_edge(i,P[i]);
+      G[P[i]].push_back(i);
+      putong[i] = P[i];
+      continue;
+    }
+    mint pp = 0;
+    int heji = 0;
+    int jia = i+1;
+    for(;jia>0;){
+      heji+=jia%10;
+      jia/=10;
+    }
+
+
+    pp = (i+1)+ (heji) -1;
+    P[i] = pp.val(); 
+    g.add_edge(i,P[i]);
+
+    G[P[i]].push_back(i);
+    putong[i] = P[i];
+  }
+  
+
+  // サイクル検出
+  vector<bool> is_cycle(N, false);
+
+  auto groups = g.scc();
+  
+  for(auto gs : groups) {
+    if(gs.size() >= 2) {//サイクル上にある
+      for(int v : gs) {
+        is_cycle[v] = true;
+      }
+    }
+    else {
+      int v = gs[0];
+
+      if(P[v] == v) {//自己ループ
+        is_cycle[v] = true;
+      }
+    }
+  }
+  
+
+  // 答えとサイクル情報
+  vector<ll> ans(N, -1);//K回移動した先の頂点番号
+  vector<ll> dist(N, -1);//サイクルまでの距離
+  vector<ll> pos(N, -1);//最終的に到達するサイクル上の頂点が、サイクル内の何番目にあるか
+  vector<ll> cycle_id(N, -1);//所属するサイクルのID
+
+  vector<vector<ll>> cycle_s;//サイクルそのものを保存
+
+  queue<ll> q;
+
+  // サイクルごとに処理
+  rep(i,N) {
+    if (!is_cycle[i] || ans[i] != -1) continue;
+
+    vector<ll> cycle;
+
+    ll v = i;
+    do {
+      cycle.push_back(v);
+      v = P[v];
+    } while (v != i);
+
+    ll L = cycle.size();//サイクルの長さ
+
+    /*
+    cycle = {3, 5, 1, 4};K = 6;//例
+    j       出発地点　　　2歩進んだ先
+    0       3            1
+    1       5            4
+    2       1            3
+    3       4            5
+
+    */
+
+    ll id = cycle_s.size();//保存されてるサイクルの数
+
+    cycle_s.push_back(cycle);//検出したサイクルcycleを追加
+
+    rep(j,L) {//サイクルの頂点数分ループ
+      ans[cycle[j]] = cycle[(j + K % L) % L];//ansにK回移動した後の頂点を入れる
+
+      pos[cycle[j]] = j;//サイクル内で何番目にあるかを保存
+      cycle_id[cycle[j]] = id;//所属するサイクルのIDを保存
+
+      q.push(cycle[j]);//BFSの出発地点として登録
+      dist[cycle[j]] = 0;//開始地点の距離は0
+    }
+  }
+  
+
+  // サイクルから逆向きBFS
+  while (!q.empty()) {
+    ll v = q.front();
+    q.pop();
+
+    for (ll u : G[v]) {
+
+      // サイクル上の頂点は除外
+      if (dist[u] != -1) continue;
+
+      dist[u] = dist[v] + 1;//距離
+      pos[u] = pos[v];//サイクルのどの位置の頂点から到達したか
+
+      cycle_id[u] = cycle_id[v];//IDをもらう
+
+      ll id = cycle_id[u];
+      ll L = cycle_s[id].size();//着いた先のサイクル.size()
+
+      if(dist[u] <= K){
+        ll p = (pos[u] + (K - dist[u]) % L) % L;
+        ans[u] = cycle_s[id][p];//idサイクル,p番目の点
+      }
+      else{
+        ans[u] = -1;//移動回数が少ない
+      }
+
+      q.push(u);
+    }
+  }
+
+  if(K>N){//ループにたどり着ける距離にある
+    
+    if(piyo != 0)cout << (ans[piyo-1]+1)%N << el;
+    else cout << 0 << el;
+  }
+  else{//移動回数がN以下なのでそれだけ進む
+    if(piyo == 0){
+      cout << 0 << el;
+      return 0;
+    }
+    
+    ll hoge = piyo-1;
+    rep(i,K){
+      hoge = putong[hoge];
+    }
+
+    cout << (hoge+1)%N << el;
+
+
+
+  }
+
+
+}

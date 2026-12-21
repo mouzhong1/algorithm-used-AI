@@ -1,0 +1,44 @@
+//https://atcoder.jp/contests/abc430/tasks/abc430_c
+
+int main() {
+  ll N,A,B;
+  string S;
+  cin >> N >> A >> B >> S;
+
+  vector<ll> a(N+1), b(N+1);
+
+  rep(i,N) {
+    a[i+1] = a[i] + (S[i]=='a');
+    b[i+1] = b[i] + (S[i]=='b');
+  }
+
+  ll ans = 0;
+
+  ll ra = 0;
+  ll rb = 0;
+
+  rep(l,N) {//尺取り法lv2
+
+    // aがA個以上になる最初の位置
+    while(ra <= N && a[ra]-a[l] < A) {
+      ra++;
+    }
+
+    // bがB個以上になる最初の位置
+    while(rb <= N && b[rb]-b[l] < B) {
+      rb++;
+    }
+
+    ans += max(0LL, rb-ra);//条件を満たすrの個数
+
+    cout << "l = " << l << " (文字位置 " << l+1 << ")" << el;
+    cout << "ra = " << ra << el;
+    cout << "rb = " << rb << el;
+    cout << "rb - ra = " << rb-ra << el;//ここが添字[1]からできる最大の組み合わせ
+    cout << "今回追加する個数 = " << max(0LL, rb-ra) << el;
+    cout << "現在の答え = " << ans << el;
+    cout << "----------------" << el;
+  }
+
+  cout << ans << el;
+}

@@ -1,0 +1,64 @@
+
+//https://atcoder.jp/contests/abc241/tasks/abc241_d
+
+//https://atcoder.jp/contests/abc458/tasks/abc458_d
+//↑今回
+
+int main() {
+  ll X,Q;
+  cin>> X >> Q;
+  
+  vector<ll> x(Q);//各クエリで指定される値 x を保存
+  vector<ll> y(Q);//各クエリで指定される値 x を保存
+  vector<ll> vals;//座標圧縮に使用
+
+  vals.push_back(X);
+
+  // クエリを先読み
+  rep(i, Q) {
+    cin >> x[i] >> y[i];
+    vals.push_back(x[i]);
+    vals.push_back(y[i]);
+
+  }
+
+  // 座標圧縮
+  sort(all(vals));
+  vals.erase(unique(all(vals)), vals.end());//重複を削除
+
+  int N = vals.size();
+
+  // Fenwick Tree
+  fenwick_tree<ll> fw(N);
+
+  int hoge = lower_bound(all(vals), X) - vals.begin();
+  fw.add(hoge,1);
+
+  // クエリ処理
+  rep(i, Q) {
+    int p = lower_bound(all(vals), x[i]) - vals.begin();//pが圧縮後に何番目にあるか
+    int py = lower_bound(all(vals), y[i]) - vals.begin();//pyが圧縮後に何番目にあるか
+
+    fw.add(p, 1);
+    fw.add(py, 1);
+
+
+    // 条件を満たす最大の座標を探す
+    int ok = N, ng = -1;//0が正解なことがあるからNG
+
+    while (abs(ok - ng) > 1) {
+      int mid = (ok + ng) / 2;
+      
+
+      if (fw.sum(0, mid+1) >= i+2) {//前に二個以上書かれている
+        ok = mid;
+      }
+      else {
+        ng = mid;
+      }
+    }
+
+    cout << vals[ok] << el;
+  }
+
+}

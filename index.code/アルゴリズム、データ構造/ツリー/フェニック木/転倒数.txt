@@ -1,0 +1,41 @@
+
+
+int main(){
+
+  int N;
+  cin >> N;
+
+  vin(a,N);
+
+  // 座標圧縮
+  vector<ll> b = a;
+  sort(all(b));
+  b.erase(unique(all(b)), b.end());//重複削除
+
+  fenwick_tree<ll> fw(N);
+  ll ans = 0;
+
+
+  /*
+  a= {1,3,4,2,5}
+  で2のときを見ると
+  3,4の2回、2を入れ替えなければならない
+  なのでsum(x+1,N)
+  
+  */
+
+  rep(i,N){
+    int x = lower_bound(all(b), a[i]) - b.begin();
+
+    //右側にある、自分より小さい数
+    ans += fw.sum(x+1,N);
+
+    // 今の数を登録
+    fw.add(x, 1);
+  }
+
+  cout << ans << el;
+
+
+
+}

@@ -1,0 +1,109 @@
+#include <bits/stdc++.h>
+#include <atcoder/all>
+
+using namespace std;
+using namespace atcoder;
+
+#define rep(i, n) for (int i = 0; i < (int)(n); i++)
+using ll = long long;
+#define all(v) v.begin(), v.end()
+#define el '\n'
+#define Yes cout << "Yes" << el
+#define No cout << "No" << el
+#define NOF cout << -1 << el
+#define vin(v,n) vector<ll> v(n); rep(i,n) cin >> v[i]
+
+const int INF = 1073741823;
+const ll INFl = 1LL << 60;
+
+template<typename T> bool Choge(T& a, T b){cout << 'a' << a << ' ' << 'b' << b << el; return false;}
+template<typename T> bool chmin(T& a, T b){if(a > b){a = b; return true;} return false;}
+template<typename T> bool chmax(T& a, T b){if(a < b){a = b; return true;} return false;}
+
+int rr,cc;
+bool safein(int x,int y){return 0<=x && x<rr && 0<=y && y<cc;}
+bool safeinP(int x,int y){return 0<=x && x<rr && 0<=y && y<rr;}
+
+template<class T>
+struct Coordinate {
+  map<T, int> mppp;
+  int cntin = 0;
+  int get_id(T p) {
+    if (!mppp.count(p)) {
+      mppp[p] = cntin++;
+    }
+    return mppp[p];
+  }
+};
+
+int main() {
+  // ワーシャルフロイド法
+  // 全頂点間の最短距離
+  // 各頂点から出発して戻る最短距離
+  // 負の辺にも対応
+  // 計算量 O(N^3)
+
+  int N, M;
+  cin >> N >> M;
+
+  vector<vector<ll>> dist(N, vector<ll>(N, INFl));
+
+  // 元の辺を保存
+  vector<vector<ll>> edge(N, vector<ll>(N, INFl));
+
+  // 自分自身への距離は0
+  rep(i,N) {
+    dist[i][i] = 0;
+  }
+
+  // 辺の入力
+  rep(i,M) {
+    int a, b;
+    ll c;
+    cin >> a >> b >> c;
+
+    chmin(dist[a][b], c);
+    chmin(edge[a][b], c);
+
+    // 無向グラフの場合
+    // chmin(dist[b][a], c);
+    // chmin(edge[b][a], c);
+  }
+
+  // ワーシャルフロイド法
+  rep(k,N) {
+    rep(i,N) {
+      rep(j,N) {
+        if (dist[i][k] == INFl || dist[k][j] == INFl) continue;
+
+        chmin(dist[i][j], dist[i][k] + dist[k][j]);
+      }
+    }
+  }
+
+  // 負の閉路を検出
+  bool negative = false;
+
+  rep(i,N) {
+    if (dist[i][i] < 0) negative = true;
+  }
+
+  if (negative) {
+    cout << "NEGATIVE CYCLE" << el;
+    return 0;
+  }
+
+  // 各頂点から出発して自分に戻る最短距離
+  rep(i,N) {
+    ll ans = INFl;
+
+    rep(k,N) {
+      if (dist[i][k] == INFl || edge[k][i] == INFl) continue;
+
+      chmin(ans, dist[i][k] + edge[k][i]);
+    }
+
+    if (ans == INFl) cout << "INFl" << el;
+    else cout << ans << el;
+  }
+}

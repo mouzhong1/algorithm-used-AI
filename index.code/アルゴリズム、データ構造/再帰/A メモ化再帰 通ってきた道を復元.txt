@@ -1,0 +1,84 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+#define rep(i, n) for (int i = 0; i < (int)(n); i++)
+using ll = long long;
+
+vector<ll> A(212345), B(212345);
+
+ll N, K;
+
+map<tuple<ll, bool, bool>, ll> memo;
+
+// 経路保存（0:A、1:B）
+vector<int> route(212345, -1);
+
+// 再帰関数
+ll sum(ll p, bool AB, bool BB) {
+
+	if (p == N-1) {
+		return 1;
+	}
+
+	if (memo.count(make_tuple(p, AB, BB))) {
+		return memo[make_tuple(p, AB, BB)];
+	}
+
+	if (AB) {
+		if (abs(A[p] - A[p+1]) <= K) {
+			if (sum(p+1, true, false) == 1) {
+				route[p+1] = 0;
+				return memo[make_tuple(p, AB, BB)] = 1;
+			}
+		}
+
+		if (abs(A[p] - B[p+1]) <= K) {
+			if (sum(p+1, false, true) == 1) {
+				route[p+1] = 1;
+				return memo[make_tuple(p, AB, BB)] = 1;
+			}
+		}
+	}
+
+	if (BB) {
+		if (abs(B[p] - A[p+1]) <= K) {
+			if (sum(p+1, true, false) == 1) {
+				route[p+1] = 0;
+				return memo[make_tuple(p, AB, BB)] = 1;
+			}
+		}
+
+		if (abs(B[p] - B[p+1]) <= K) {
+			if (sum(p+1, false, true) == 1) {
+				route[p+1] = 1;
+				return memo[make_tuple(p, AB, BB)] = 1;
+			}
+		}
+	}
+
+	return memo[make_tuple(p, AB, BB)] = -1;
+}
+
+int main() {
+	cin >> N >> K;
+
+	rep(i,N) cin >> A[i];
+	rep(i,N) cin >> B[i];
+
+	reverse(A.begin(), A.begin()+N);
+	reverse(B.begin(), B.begin()+N);
+
+	if (sum(0, true, true) == 1) {
+		cout << "Yes\n";
+		reverse(route.begin(),route.begin()+N);
+
+		rep(i,N) {
+			if (route[i] == 0) cout << "A ";//A,Bをもう一度reverseしてA[i]にすれば数字
+			else cout << "B ";
+		}
+		cout << "\n";
+	}
+	else {
+		cout << "No\n";
+	}
+}

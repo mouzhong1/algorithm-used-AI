@@ -1,0 +1,41 @@
+
+int main() {
+  int N;
+  ll K;
+  cin >> N >> K;
+
+  const int LOG = 60;
+
+  vector<vector<mint>> dp(LOG, vector<mint>(100000));
+
+  // 1回後の遷移
+  rep(x, 100000) {
+    int s = 0;
+    int t = x;
+
+    while (t > 0) {
+      s += t % 10;
+      t /= 10;
+    }
+
+    dp[0][x] = x + s;
+  }
+
+  // ダブリング
+  rep(i, LOG - 1) {
+    rep(x, 100000) {
+      dp[i + 1][x] = dp[i][dp[i][x].val()];
+    }
+  }
+
+  // K回操作
+  mint ans = N;
+
+  rep(i, LOG) {
+    if (K >> i & 1) {
+      ans = dp[i][ans.val()];
+    }
+  }
+
+  cout << ans.val() << el;
+}

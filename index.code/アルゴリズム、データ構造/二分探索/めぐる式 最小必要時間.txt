@@ -1,0 +1,91 @@
+
+//https://atcoder.jp/contests/s8pc-6/tasks/s8pc_6_b
+
+//の一番移動時間の長い客の移動時間を最小にする処理
+
+
+const ll M = 1000000000;
+
+bool has_parity(ll L, ll R, int p) {
+  if (L > R) return false;
+
+  if ((L % 2 + 2) % 2 != p) L++;
+
+  return L <= R;
+}
+
+int main() {
+  int N;
+  cin >> N;
+
+  vector<ll> a(N), b(N);
+
+  rep(i, N) {
+      cin >> a[i] >> b[i];
+  }
+
+  auto check = [&](ll X){
+    ll PL = -1*INFl;//PとQが取り得る下限、上限
+    ll PR = INFl;
+
+    ll QL = -1*INFl;
+    ll QR = INFl;
+
+    rep(i, N) {
+      ll C = X - (b[i] - a[i]);//客iの必須時間を超えてないか
+      if (C < 0) return false;
+
+      // P = S + T
+      chmax(PL, a[i] + b[i] - C);//スタート地点からCより離れてないか
+      chmin(PR, a[i] + b[i] + C);
+
+      // Q = S - T
+      chmax(QL, a[i] - b[i] - C);
+      chmin(QR, a[i] - b[i] + C);
+    }
+
+    /*
+    5//移動時間X
+    1 3//客1
+    10 12//客2
+
+    客1の取れる範囲
+    1≤P≤7　//Pはスタート
+
+    客2の取れる範囲
+    19≤P≤25　
+
+    PL = max(1, 19); // 19
+    PR = min(7, 25); // 7
+
+    X秒では両方がたどり着ける位置にスタートを設置できないのでfalse;
+    
+    */
+    if (PL > PR || QL > QR) return false;
+
+    // PとQの偶奇を一致させる//0:両方が偶数、1:両方が奇数
+    rep(p, 2) {
+      if (has_parity(PL, PR, p) && has_parity(QL, QR, p)) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  ll ng = -1;
+  ll ok = 2 * M;
+
+  while (ok - ng > 1) {
+    ll mid = (ok + ng) / 2;
+
+    if (check(mid)) {
+      ok = mid;
+    }
+    else {
+      ng = mid;
+    }
+  }
+
+  cout << ok << el;
+}

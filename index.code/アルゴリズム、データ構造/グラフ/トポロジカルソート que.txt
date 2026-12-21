@@ -1,0 +1,95 @@
+
+//トポロジカルソート
+
+int main() {
+  int N, M;
+  cin >> N >> M;//N個のグラフ、M個の辺
+
+  vector<vector<int>> G(N);
+  vector<int> indegree(N, 0);//入次数
+
+  // グラフを作る
+  rep(i,M) {
+    int u, v;
+    cin >> u >> v;
+    //u--;v--;//最初が1から始まるやつは足す、ansも忘れずに
+    G[u].push_back(v);
+    indegree[v]++;
+  }
+
+  queue<int> que;//優先度付きqueueにすると辞書順にできる
+
+  // 入次数0の頂点をqueueに入れる
+  rep(i,N) {
+    if (indegree[i] == 0) {
+      que.push(i);
+    }
+  }
+
+  vector<int> ans;
+
+  // トポロジカルソート
+  while (!que.empty()) {
+    int u = que.front();
+    que.pop();
+
+    ans.push_back(u);
+
+    // uから出ている辺を削除する
+    for (int v : G[u]) {
+      indegree[v]--;
+
+      // 入次数が0になったらqueueに入れる
+      if (indegree[v] == 0) {
+        que.push(v);
+      }
+    }
+  }
+
+  // 結果
+  cout << "トポロジカルソート:" << el;
+
+  for (int v : ans) {
+    cout << v << " ";
+    //cout << v+1 << el;//1から入力
+  }
+  cout << el;
+
+  // 閉路判定
+  if ((int)ans.size() == N) {
+    cout << "閉路なし" << el;
+  }
+  else {
+    cout << "閉路あり" << el;
+
+    cout << "取り除けなかった頂点:" << el;
+
+    rep(i,N) {
+      if (indegree[i] > 0) {
+        cout << i << " ";
+      }
+    }
+    cout << el;
+  }
+
+  /*
+  //入力例
+5 5
+0 1
+1 2
+2 3
+3 4
+4 1
+  
+  閉路があると入次数が1残るので取り除けなかった頂点として残る
+
+  出力
+  トポロジカルソート:
+  0 
+  閉路あり
+  取り除けなかった頂点:
+  1 2 3 4 
+  
+  */
+
+}

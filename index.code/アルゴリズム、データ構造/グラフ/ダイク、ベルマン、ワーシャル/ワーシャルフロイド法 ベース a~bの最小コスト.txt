@@ -1,0 +1,92 @@
+
+
+
+int main() {
+  //ワーシャルフロイド法
+  //負の辺も対応、負の閉路も発見可能
+  //計算量N^3
+
+
+  int N, M;
+  cin >> N >> M;
+
+  vector<vector<ll>> dist(N, vector<ll>(N, INFl));
+  //dist[i][j]にiからjまでのコストを入れる
+  
+  // 自分自身への距離は0
+  rep(i,N) {
+    dist[i][i] = 0;
+  }
+
+  // 辺の入力
+  rep(i,M) {
+    int a, b;
+    ll c;
+    cin >> a >> b >> c;
+
+    //a--;b--;//1スタート
+
+    chmin(dist[a][b], c);//aからbへの移動コストをchmin( ,c);
+
+    // 無向グラフの場合は以下も追加
+    // chmin(dist[b][a], c);
+  }
+
+  /*
+  dist[0][2] = 10;//があったとして
+  dist[0][1] + dist[1][2]//と1を経由した場合
+    　　　　3 + 5　　　　//それぞれのコストがこうだったら
+
+  chmin(dist[0][2], dist[0][1] + dist[1][2]);//でコストを更新
+  */
+
+  // ワーシャルフロイド法
+  rep(k,N){//経由しても良い頂点
+    rep(i,N){//出発する頂点
+      rep(j,N){//到着する頂点
+        if (dist[i][k] == INFl || dist[k][j] == INFl) continue;//行き方が存在しない場合スキップ
+
+        chmin(dist[i][j],dist[i][k] + dist[k][j]);
+      }
+    }
+  }
+
+  /*
+  //負の閉路を見つける
+  bool negative = false;
+
+  rep(i,N) {
+    if (dist[i][i] < 0) negative = true;//一周したとき0未満
+  }
+
+  if (negative) {
+    cout << "NEGATIVE CYCLE" << el;
+  }*/
+
+
+  /*
+  サンプル
+  4 5
+  0 1 3
+  0 2 10
+  1 2 5
+  1 3 8
+  2 3 2
+  出力
+  0     3     8     10//0からの行き方
+  INFl  0     5     7
+  INFl  INFl  0     2
+  INFl  INFl  INFl  0
+
+  dist[1][3]//1から3への最小コスト
+  */
+
+  // 結果表示
+  rep(i,N) {
+    rep(j,N) {
+      if (dist[i][j] == INFl) cout << "INFl ";//たどり着けない
+      else cout << dist[i][j] << " ";
+    }
+    cout << el;
+  }
+}

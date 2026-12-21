@@ -1,0 +1,49 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int H, W;
+int SPD = 0;
+
+void sum(vector<vector<int>> &a, int pa, int pb,vector<int> qian) {
+
+  // base
+  if(pa == H-1 && pb == W-1){
+    SPD++;
+    return;
+  }
+
+  // 右に進む
+  if(pb < W-1){
+    if(a[pa][pb] != a[pa][pb+1]){
+      sum(a, pa, pb+1);
+    }
+  }
+
+  // 下に進む
+  if(pa < H-1){
+    if(a[pa][pb] != a[pa+1][pb]){
+      sum(a, pa+1, pb);
+    }
+  }
+
+  return;
+}
+
+int main() {
+
+  cin >> H >> W;
+
+  vector<vector<int>> a(H, vector<int>(W));
+
+  vector<int> qian;
+
+  for(int i = 0; i < H; i++){
+    for(int j = 0; j < W; j++){
+        cin >> a[i][j];
+    }
+  }
+
+  sum(a, 0, 0, qian);
+
+  cout << SPD << endl;
+}

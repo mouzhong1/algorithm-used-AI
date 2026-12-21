@@ -1,0 +1,45 @@
+
+https://atcoder.jp/contests/abc325/tasks/abc325_c
+
+int main() {
+
+  cin >> r >> c;
+  
+  vector<string> a(r);
+  rep(i,r)cin>>a[i];
+
+
+  Coordinate<pair<int,int>> co;
+  dsu uf(r*c);
+  
+  int dx[] = {-1,-1,-1,0,0,1,1,1};
+  int dy[] = {-1,0,1,-1,1,-1,0,1};//よくある縦横斜めの探索
+
+  rep(i,r) {
+    rep(j,c) {
+      if(a[i][j] == '.') continue;
+
+      rep(k,8) {
+        int ni = i + dx[k];
+        int nj = j + dy[k];//次の探索場所
+
+        if(!safein(ni,nj)) continue;//範囲外アクセス防止
+
+        if(a[ni][nj] == '.') continue;
+
+        uf.merge(co.get_id({i,j}),co.get_id({ni,nj}));
+      }
+    }
+  }
+
+  set<int> st;
+
+  rep(i,r) {
+    rep(j,c) {
+      if(a[i][j] == '.') continue;
+      st.insert(uf.leader(co.get_id({i,j})));
+    }
+  }
+
+  cout << st.size() << el;
+}

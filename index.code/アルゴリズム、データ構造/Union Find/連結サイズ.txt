@@ -1,0 +1,26 @@
+
+
+//https://atcoder.jp/contests/abc177/tasks/abc177_d
+
+int main(){
+
+  ll N,M;
+  cin >> N >> M;
+
+  dsu uf(N);
+
+  rep(i,M){
+    ll a,b;
+    cin >> a >> b;
+    a--; b--;
+    uf.merge(a,b);
+  }
+
+  ll ans = 0;
+
+  rep(i,N){
+    chmax(ans, (ll)uf.size(i));
+  }
+
+  cout << ans << el;
+}

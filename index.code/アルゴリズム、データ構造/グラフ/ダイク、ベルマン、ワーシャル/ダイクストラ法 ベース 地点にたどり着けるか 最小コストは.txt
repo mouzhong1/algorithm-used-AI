@@ -1,0 +1,58 @@
+
+
+using P = pair<ll, int>;
+
+int main() {
+
+  //ダイクストラ法は負の辺があるグラフには使えない
+
+  int N, M;//地点N個、連結回数M
+  cin >> N >> M;
+
+  vector<vector<pair<int, ll>>> G(N);//N個のグラフ
+
+  rep(i,M) {
+    int a, b;
+    ll c;//重み
+    cin >> a >> b >> c;
+
+    a--;
+    b--;
+
+    G[a].push_back({b, c});
+    //G[b].push_back({a, c});//無向グラフなら足す
+  }
+
+  // 始点を0とする
+  vector<ll> dist(N, INFl);
+  //距離, 頂点のpair
+  priority_queue<P, vector<P>, greater<P>> que;//コストが最小のものから取り出す
+
+  dist[0] = 0;//スタートをゼロ
+  que.push({0, 0});//スタートを追加
+
+  // ダイクストラ法
+  while (!que.empty()) {
+    auto [d, v] = que.top();
+    que.pop();
+
+    // 古い情報ならスキップ
+    if (d > dist[v]) continue;//コストが高い行き方ならスキップ
+
+    for (auto [nv, cost] : G[v]) {
+      if (dist[nv] > dist[v] + cost) {//行くコストが今入ってるコストより低いなら追加
+        dist[nv] = dist[v] + cost;//現在のコスト+移動コスト
+        que.push({dist[nv], nv});//queに追加
+      }
+    }
+  }
+
+  // 答えの出力
+  rep(i,N) {
+    if (dist[i] == INFl) {//到達不可
+      cout << -1 << endl;
+    } else {
+      cout << dist[i] << endl;//[i]に到達するときのコスト
+    }
+  }
+}

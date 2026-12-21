@@ -1,0 +1,111 @@
+
+//ベルマンフォード法
+//最短経路を"1点から全点"求める　//ワーシャルは全点から全点
+//負閉路検出 可能
+//計算量　O(NM)
+
+
+int main() {
+  int N, M;
+  cin >> N >> M;
+
+  vector<tuple<int, int, int>> edges(M);
+
+
+  rep(i,M) {
+    int from, to, cost;
+    cin >> from >> to >> cost;
+    //from--;to--;//1スタートなら追加
+    
+    edges[i] = {from, to, cost};
+  
+  }
+
+  //使ってるのがintなことに注意
+  vector<int> dist(N, INF);
+
+  dist[0] = 0;//スタートを0
+
+  // ベルマンフォード法
+  rep(i,N-1) {//頂点がN個のとき、最短経路は最大でも N-1 本の辺を通れば到達できる
+    for (auto [u, v, w] : edges) {
+      //uまでの距離がINFならこの辺を使っても距離を更新できないのでスキップ
+      if (dist[u] == INF) continue;
+
+      //頂点vまでの距離,頂点uまでの距離+辺(u→v)のコスト
+      chmin(dist[v], dist[u] + w);//最短経路を更新
+    }
+  }
+
+  /*
+  負の閉路検出キット
+  
+  bool negative_cycle = false;
+
+  for (auto [u, v, w] : edges) {
+    if (dist[u] == INF) continue;//到達不可
+
+    //頂点uまでの距離+辺(u→v)のコスト<頂点vまでの距離
+    if (dist[u] + w < dist[v]) {
+      negative_cycle = true;
+    }
+  }
+  if(negative_cycle) cout << "負閉路あり" << el;
+  else cout << "負閉路なし" << el;
+    
+  //N-1回の遷移が終わった時点で、負閉路がなければ最短距離が確定するので
+  //更新できたなら負の閉路がある
+  
+  */
+
+
+  //最短距離を出力
+  rep(i,N) {
+    if (dist[i] == INF) {
+      cout << "INF" << endl;
+    } else {
+      cout << dist[i] << endl;
+    }
+  }
+
+  /*
+  使っていい辺の数が制限されている場合
+  int K = 3;
+
+  vector<ll> dist(N, INFl);
+  dist[0] = 0;
+
+  rep(i,K) {
+    vector<ll> ndist = dist;//一度にたくさん更新されないようにする
+
+    for (auto [u, v, w] : edges) {
+      if (dist[u] == INFl) continue;
+
+      chmin(ndist[v], dist[u] + w);
+    }
+
+    swap(dist, ndist);
+  }
+  */
+
+  /*
+  入力例
+  5 4
+  3 4 1
+  2 3 1
+  1 2 1
+  0 1 1
+  出力
+  0
+  1
+  2
+  3
+  4
+  内容
+  N回目のループ
+  1　dist = {0, 1, INF, INF, INF};
+  2　dist = {0, 1, 2, INF, INF};
+  3  dist = {0, 1, 2, 3, INF};
+  4  dist = {0, 1, 2, 3, 4};
+  */
+}

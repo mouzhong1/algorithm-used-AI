@@ -1,0 +1,38 @@
+
+//using mint = static_modint<100000>;//こっちもあり
+
+template<typename... T>
+bool Choge(T... a){
+  string s = "abcdefghijklmn";
+  int cnt = 0;
+  ((cout << s[cnt++] << a << ' '), ...);
+  cout << el;
+  return false;
+}//Choge(1,4,3-2);//a1 b4 c1
+
+template<typename T>
+T comb(T a, T b) {
+  b = min(b, a-b);T res = 1;
+  for (T i = 0; i < b; i++) {
+    res = res * (a-i) / (i+1);
+  }return res;
+}//comb(a,b)//組み合わせaCb//aからb個選ぶ//comb(a,2LL)//型を合わせることに注意
+
+template<class T>//イメージとしてはttps://atcoder.jp/contests/abc481/tasks/abc481_c
+struct Coordinate {//アクセスされたらintで答える
+  map<T, int> mppp;
+  int cntin = 0;
+  int get_id(T p) {
+    if (!mppp.count(p)) {
+      mppp[p] = cntin++;
+    }
+    return mppp[p];
+  }
+};//Coordinate<pair<int,int>> co;  と dsu uf(r*c);//の宣言が必要
+//UFで座標連結するための処理//pairが使える
+//uf.merge(co.get_id({i,j}),co.get_id({ni,nj}));//i,jとni,njを接続
+/*座標の場合
+i*W+j//2次元のvecを1次元にする手法が使える
+i*W+j＝XとするとXをi,jに戻すなら i=X/W,j=X%W
+*/
+

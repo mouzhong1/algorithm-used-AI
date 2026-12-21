@@ -1,0 +1,76 @@
+
+
+//https://atcoder.jp/contests/joi2007ho/tasks/joi2007ho_c
+
+int main() {
+  int n;
+  cin >> n;
+
+  set<pair<int, int>> s;
+  vector<pair<int, int>> p(n);
+
+  for (int i = 0; i < n; i++) {
+    cin >> p[i].first >> p[i].second;
+    s.insert(p[i]);
+  }
+
+  int ans = 0;
+
+  /*
+x1,y1       cx2,cy2
+  ┌────────┐
+  │        │
+  │        │
+  │        │
+  └────────┘
+  　　　　　x2,y2
+
+  //四箇所全てに頂点がないといけないから対角の点として扱っても良い
+
+
+  dx = x1からx2までの移動量(ベクトル)
+
+  まず、この正方形の中心が(x1 + x2)/2,(y1 + y2)/2
+
+  そこから(dy/2)だけxに移動する
+  int cx2 = (x1 + x2 + dy)/2;
+
+
+  */
+
+  // 対角線の両端を全探索
+  rep(i,n) {
+    for (int j = i + 1; j < n; j++) {
+      int x1 = p[i].first;
+      int y1 = p[i].second;
+      int x2 = p[j].first;
+      int y2 = p[j].second;
+
+      int dx = x2 - x1;
+      int dy = y2 - y1;
+
+      // 残り2頂点の座標
+      int cx1 = x1 + x2 - dy;
+      int cy1 = y1 + y2 + dx;
+
+      int cx2 = x1 + x2 + dy;
+      int cy2 = y1 + y2 - dx;
+
+      // 座標が整数になるか確認
+      if (cx1 % 2 != 0 || cy1 % 2 != 0 || cx2 % 2 != 0 || cy2 % 2 != 0) {
+        continue;
+      }
+
+      // 残り2頂点が存在するか確認
+      if (s.count({cx1 / 2, cy1 / 2}) && s.count({cx2 / 2, cy2 / 2})) {//{,}はmake_pairと同じ
+
+        //ひし形の面積の求め方
+        int area = dx * dx + dy * dy;
+        chmax(ans, area / 2);
+      }
+    }
+  }
+
+  cout << ans << endl;
+
+}

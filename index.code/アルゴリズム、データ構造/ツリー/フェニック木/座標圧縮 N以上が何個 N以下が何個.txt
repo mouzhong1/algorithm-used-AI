@@ -1,0 +1,93 @@
+
+//https://atcoder.jp/contests/abc241/tasks/abc241_d
+
+
+int main() {
+  int Q;
+  cin >> Q;
+  // クエリ1(1 x) A に x を追加
+  // クエリ2(2 x k) A の x 以下で、大きい方から k 番目を出力(存在しない場合-1)
+  // クエリ3(3 x k) A の x 以上で、小さい方から k 番目を出力(存在しない場合-1)
+
+  vector<int> c(Q), k(Q);//クエリの種類,クエリ2・3で指定される順番kを保存
+  vector<ll> x(Q);//各クエリで指定される値 x を保存
+  vector<ll> vals;//座標圧縮に使用
+
+  // クエリを先読み
+  rep(i, Q) {
+    cin >> c[i] >> x[i];
+    vals.push_back(x[i]);
+
+    if (c[i] != 1) {
+      cin >> k[i];
+    }
+  }
+
+  // 座標圧縮
+  sort(all(vals));
+  vals.erase(unique(all(vals)), vals.end());//重複を削除
+
+  int N = vals.size();
+
+  // Fenwick Tree
+  fenwick_tree<ll> fw(N);
+
+  // クエリ処理
+  rep(i, Q) {
+    int p = lower_bound(all(vals), x[i]) - vals.begin();//pが圧縮後に何番目にあるか
+
+    // クエリ1
+    if (c[i] == 1) {
+      fw.add(p, 1);//2,3でpの前後の個数を見れる
+    }
+
+    // クエリ2
+    else if (c[i] == 2) {
+      if (fw.sum(0, p + 1) < k[i]) {//p以下がkより少ない
+        NOF;
+        continue;
+      }
+
+      // 条件を満たす最大の座標を探す
+      int ok = 0, ng = p + 1;
+
+      while (abs(ok - ng) > 1) {
+        int mid = (ok + ng) / 2;
+
+        //mid から座標 p までに存在する要素数が、k個以上あるか
+        if (fw.sum(mid, p + 1) >= k[i]) {//[mid,p+1)なことに注意
+          ok = mid;
+        }
+        else {
+          ng = mid;
+        }
+      }
+
+      cout << vals[ok] << el;
+    }
+
+    // クエリ3
+    else if (c[i] == 3) {
+      if (fw.sum(p, N) < k[i]) {
+        NOF;
+        continue;
+      }
+
+      // 条件を満たす最小の座標を探す
+      int ng = p - 1, ok = N;
+
+      while (abs(ok - ng) > 1) {
+        int mid = (ok + ng) / 2;
+
+        if (fw.sum(p, mid + 1) >= k[i]) {//座標 p から mid までに存在する要素数が、k個以上あるか
+          ok = mid;
+        }
+        else {
+          ng = mid;
+        }
+      }
+
+      cout << vals[ok] << el;
+    }
+  }
+}

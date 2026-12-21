@@ -1,0 +1,54 @@
+
+
+//https://atcoder.jp/contests/abc313/tasks/abc313_b
+
+int N, M;
+vector<int> G[55];
+bool visited[55];
+
+void dfs(int v) {
+    visited[v] = true;
+
+    for (int nv : G[v]) {
+        if (!visited[nv]) {
+            dfs(nv);
+        }
+    }
+}
+
+int main() {
+    cin >> N >> M;
+
+    for (int i = 0; i < M; i++) {
+        int A, B;
+        cin >> A >> B;
+
+        G[A].push_back(B);
+
+	//G[B].push_back(A);//で双方向
+    }
+
+    for (int i = 1; i <= N; i++) {//頂点からをDFS探索する
+        memset(visited, false, sizeof(visited));
+
+        dfs(i);
+
+        bool ok = true;
+
+        for (int j = 1; j <= N; j++) {//全員到達できたか
+            if (!visited[j]) {
+                ok = false;
+                break;
+            }
+        }
+
+        if (ok) {
+            cout << i << endl;
+            return 0;
+        }
+    }
+
+    cout << -1 << endl;
+
+    return 0;
+}

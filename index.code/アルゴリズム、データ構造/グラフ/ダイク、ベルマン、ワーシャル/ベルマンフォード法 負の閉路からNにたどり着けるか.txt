@@ -1,0 +1,155 @@
+#include <bits/stdc++.h>
+#include <atcoder/all>
+
+using namespace std;
+using namespace atcoder;
+
+#define rep(i, n) for (int i = 0; i < (int)(n); i++)//rep(i,N){}
+using ll = long long;//ll a;//でlong long a;と同じ//pair等でもOK
+#define all(v) v.begin(), v.end()//sort(all(a));
+#define el '\n'//cout << el;
+#define Yes cout << "Yes" << el//Yes;//Yesを出力
+#define No cout << "No" << el//No;//Noを出力
+#define NOF cout << -1 << el//NOF;//-1を出力
+#define vin(v,n) vector<ll> v(n); rep(i,n) cin >> v[i]//vin(a,N);//ll専用//vector<ll> a(N);rep(i,N)cin >> a[i];をする
+#define vinV(v,n) vector<ll> v(n); rep(i,n){cin >> v[i];v[i]--;}//入力される値を-1
+
+const int INF = 1073741823;//min(a,INF)//どちらも同じ型なことに気をつける//変数(定数)と同じ
+const ll INFl = 1LL << 60;//min(a,INFl)//aがintはNG
+
+template<typename T> bool Choge(T& a, T b){cout << 'a' << a << ' ' << 'b' << b << el; return false;}
+template<typename T> bool chmin(T& a, T b){if(a > b){a = b; return true;} return false;}//chmin(a,b)//a = min(a,b);と同じ
+template<typename T> bool chmax(T& a, T b){if(a < b){a = b; return true;} return false;}
+
+int rr,cc;//BFSのグリッドで使用//高さ、横　//縦横が同じならrを入力
+bool safein(int x,int y){return 0<=x && x<rr && 0<=y && y<cc;}//rrとcはグローバル宣言　//if(!safein(tx,ty)) continue; // 範囲外ならスキップ
+bool safeinP(int x,int y){return 0<=x && x<rr && 0<=y && y<rr;}//縦横が同じ変数  //if(used[tx][ty])とかの前に書く
+int di[]={1,0,-1,0},dj[]={0,1,0,-1};//縦横の移動マクロ//rep(k,4)ni=i+di[k];nj=j+dj[k];
+
+
+template<class T>//イメージとしてはttps://atcoder.jp/contests/abc481/tasks/abc481_c
+struct Coordinate {//アクセスされたらintで答える
+  map<T, int> mppp;
+  int cntin = 0;
+  int get_id(T p) {
+    if (!mppp.count(p)) {
+      mppp[p] = cntin++;
+    }
+    return mppp[p];
+  }
+};//Coordinate<pair<int,int>> co;  と dsu uf(r*c);//の宣言が必要
+//UFで座標連結するための処理//pairが使える
+//uf.merge(co.get_id({i,j}),co.get_id({ni,nj}));//i,jとni,njを接続
+/*座標の場合
+i*W+j//2次元のvecを1次元にする手法が使える
+i*W+j＝XとするとXをi,jに戻すなら i=X/W,j=X%W
+*/
+
+
+//ベルマンフォード法
+//最短経路を"1点から全点"求める　//ワーシャルは全点から全点
+//負閉路検出 可能
+//計算量　O(NM)
+
+//負の閉路が複数はNG
+
+//https://atcoder.jp/contests/toyota-algorithm/tasks/toyota_algorithm_t
+
+int main(){
+  int N, M;
+  cin >> N >> M;
+
+  vector<tuple<int, int, ll>> edges(M);
+  vector<vector<int>> G(N);//負の閉路からNにたどり着けるかBFSする
+
+  rep(i,M) {
+    int from, to;
+    ll cost;
+    cin >> from >> to >> cost;
+    from--;to--;//1スタートなら追加
+    
+    edges[i] = {from, to, cost};
+    G[from].push_back(to);
+  
+  }
+
+  vector<ll> dist(N, -1*INFl);
+  vector<int> prev(N, -1);//その頂点の距離を更新したときに使った直前の頂点を保存
+
+  dist[0] = 0;
+
+  ll updated = -1;
+
+  // ベルマンフォード法
+  rep(i, N) {
+    updated = -1;
+
+    for (auto [u, v, w] : edges) {
+      if (dist[u] == -1*INFl) continue;
+
+      if (chmax(dist[v], dist[u] + w)) {
+        prev[v] = u;
+        updated = v;
+      }
+    }
+
+    // N回目に更新がなければ負閉路なし
+    if (updated == -1) break;
+  }
+  
+
+
+  if (updated == -1) {
+    cout << dist[N-1] << el;
+  } 
+  else {
+    int v = updated;// 正の閉路上の頂点を復元
+
+    rep(i, N) {
+      v = prev[v];//N回戻る
+    }
+
+    // 負閉路を復元
+    vector<int> cycle;//負閉路を構成する頂点
+    int cur = v;
+
+    do {
+      cycle.push_back(cur);
+      cur = prev[cur];
+    } while (cur != v);
+    
+    vector<bool> seen(N, false);
+    queue<int> que;
+
+    for (int x : cycle) {
+      if (!seen[x]) {//queに行ける頂点(スタートを追加)
+        seen[x] = true;
+        que.push(x);
+      }
+    }
+
+    //BFS
+    while (!que.empty()) {
+      int x = que.front();
+      que.pop();
+
+      for (int nx : G[x]) {
+        if (seen[nx]) continue;//行ける場所ならスキップ
+
+        seen[nx] = true;
+        que.push(nx);
+      }
+    }
+
+    if (seen[N - 1]) {//Nにたどり着ける
+      cout << "inf" << el;
+    }
+    else {
+      cout << dist[N - 1] << el;
+    }
+    
+
+
+  }
+    
+}

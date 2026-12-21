@@ -1,0 +1,36 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
+#define rep(i, n) for (int i = 0; i < (int)(n); i++)//rep(i,N){}
+using ll = long long;//ll a;//でlong long a;と同じ//pair等でもOK
+#define all(v) v.begin(), v.end()//sort(all(a));
+
+//https://atcoder.jp/contests/dp/tasks/dp_a
+//もらうDP
+
+int main() {
+	int N;
+	cin >> N;
+
+	vector<int> h(N);
+	rep(i,N) {
+		cin >> h[i];
+	}
+
+	vector<int> dp(N, INT_MAX);//INT_MAXはINT型の最大値
+
+	dp[0] = 0;
+	dp[1] = abs(h[1] - h[0]);//初期設定
+
+	for (int i = 2; i < N; i++) {
+		dp[i] = min(
+			dp[i - 1] + abs(h[i] - h[i - 1]),//来る方法1
+			dp[i - 2] + abs(h[i] - h[i - 2])//来る方法2
+		);
+	}
+
+	cout << dp[N - 1] << endl;//20の場所//階段じゃなくて足場なのでN-1の座標
+
+	return 0;
+}

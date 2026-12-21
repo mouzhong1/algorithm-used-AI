@@ -1,0 +1,42 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
+#define rep(i, n) for (int i = 0; i < (int)(n); i++)//rep(i,N){}
+using ll = long long;//ll a;//でlong long a;と同じ//pair等でもOK
+#define all(v) v.begin(), v.end()//sort(all(a));
+
+//https://atcoder.jp/contests/dp/tasks/dp_a
+//くばるDP
+
+
+int main() {
+	int N;
+	cin >> N;
+
+	vector<int> h(N);
+	for (int i = 0; i < N; i++) {
+			cin >> h[i];
+	}
+
+	vector<int> dp(N, INT_MAX);
+
+	dp[0] = 0;
+
+	for (int i = 0; i < N; i++) {
+
+		// 1つ先の足場に配る
+		if (i + 1 < N) {//範囲外アクセス防止
+			dp[i + 1] = min(dp[i + 1],dp[i] + abs(h[i] - h[i + 1]));
+		}
+
+		// 2つ先の足場に配る
+		if (i + 2 < N) {
+			dp[i + 2] = min(dp[i + 2],dp[i] + abs(h[i] - h[i + 2]));
+		}
+	}
+
+	cout << dp[N - 1] << endl;
+
+	return 0;
+}

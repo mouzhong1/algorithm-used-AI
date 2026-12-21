@@ -1,0 +1,75 @@
+
+//https://atcoder.jp/contests/abc241/tasks/abc241_e
+
+int main() {
+  int N;
+  ll K;
+  cin >> N >> K;
+
+  const int LOG = 40;//値を大きくしすぎるとllじゃ収まらない場合がある
+
+  vin(a,N);
+
+  vector<vector<ll>> dp(LOG, vector<ll>(N));
+
+  // 1回後の遷移
+  rep(j, N) {
+    dp[0][j] = a[j];
+  }
+
+  //2^i回の操作、余り j 、増える飴の個数が入る
+
+  // ダブリング
+  rep(i, LOG - 1) {
+    rep(j, N) {
+      dp[i + 1][j] = dp[i][j] + dp[i][(j + dp[i][j]) % N];
+    }
+  }//現在+移動先の合計
+
+  /*
+  N = 5
+  a = {2, 3, 1, 4, 2}
+
+  i＼j       0   1   2   3   4
+  -----------------------------
+  0（1回）   2   3   1   4   2
+  1（2回）   3   5   5   5   5
+  2（4回）   8  10  10  10  10
+
+  dp[1][2] = dp[0][2] + dp[0][3];
+            // 1      + 4
+            // = 5
+  */
+
+
+  // K回操作
+  ll ans = 0;
+
+  rep(i, LOG) {
+    if ((K >> i) & 1LL) {
+      ans += dp[i][ans % N];//余りから2^i回の合計を計算
+    }
+  }
+
+  cout << ans << el;
+
+
+
+  
+  /*
+
+  // dpテーブル出力
+  cout << "i\j";
+  rep(i,N) {
+    cout << "\t" << j;
+  }
+  cout << "\n";
+
+  rep(i,5) {
+    cout << i << "(" << (1LL << i) << "回)";
+    for (int j = 0; j < N; j++) {
+      cout << "\t" << dp[i][j];
+    }
+    cout << "\n";
+  }*/
+}
