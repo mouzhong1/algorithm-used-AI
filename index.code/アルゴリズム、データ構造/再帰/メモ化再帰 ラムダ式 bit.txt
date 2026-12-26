@@ -1,0 +1,98 @@
+
+//https://atcoder.jp/contests/abc415/tasks/abc415_c
+
+map<pair<ll,ll>, long long> memo;
+
+
+int main() {
+  
+  
+
+  /*
+    0 0 1 0 0 0 0 
+  薬1 0 1 0 1 0 1
+  　  1 1 0 0 1 1
+          1 1 1 1
+
+          1が混ざっている
+
+  なので、全ての立っている位置から、メモ化再帰
+
+  遷移は飲めてない数字をbitで足すだけ
+  
+  
+  */
+
+  ll T;
+  cin >> T;
+
+  
+  ll N;//N種類の薬品
+  string S;//1は危険
+
+  bool panduan = false;//こいつがtrueなら最後まで行けた
+
+
+  string hoge;
+  function<void(ll,ll)> sum = [&](ll wu,ll i) {//T[wu]番目、i個目の数
+
+    if(S[i-1]=='1')return;
+
+    if(i == (1LL<<N)-1){//(2^N) -1
+      panduan = true;
+      return ;
+    }
+    pair<ll,ll> mk = make_pair(wu,i);
+
+    if(memo.count(mk)) return;
+
+    memo[mk] = 1;
+    //今いる数字とは別の場所に遷移しないといけない
+
+    ll ahoge = i;
+
+
+    set<ll> jia;
+
+    rep(j,N){
+      if(i & (1LL<<j)){//bitが立っているか
+        jia.insert(j);
+      }
+    }
+
+    rep(j,N){
+      if(!jia.count(j)){//存在してなかったら//移行する←どうやって
+        ll hoge = i+(1LL<<j);
+        sum(wu,hoge);
+      }
+    }
+
+    return;
+  };
+
+
+  
+  rep(wuyisi,T){
+
+
+    cin >> N >> S;
+
+    //最初はN以内のSを選ぶ、
+    
+    panduan = false;//最後までいけたらtrueに
+
+    
+    rep(i,N){
+      sum(wuyisi,1LL<<i);//開始位置
+    }
+    
+    if(panduan)Yes;
+    else No;
+
+  }
+
+
+
+
+
+}
